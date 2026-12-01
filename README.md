@@ -5,6 +5,10 @@
   <br /><em>7-second demo: Analyze → Trust Score → Write proposal.</em>
 </p>
 
+<p align="center">
+  <a href="https://github.com/JobShield-AI/jobshield-ai/releases/latest"><img src="https://img.shields.io/badge/%E2%87%93%EF%B8%8F_Download_Latest_Release_%28v2.0.1_ZIP%29-2ea043?style=for-the-badge&logo=github&logoColor=white" alt="⬇️ Download Latest Release (v2.0.1 ZIP)" /></a>
+</p>
+
 > A Manifest V3 side panel that watches the job posting you're already viewing, scores it for scam / ghost-job risk, measures **ATS profile match**, and writes a tailored proposal. Pick from **five AI providers** — Google Gemini, NVIDIA NIM, Groq, OpenRouter, or your own OpenAI-compatible endpoint (including local Ollama). Auto-scan drops a floating trust badge right next to the job title, and a one-click share card lets you warn other freelancers.
 
 Dark glassmorphism UI · zero runtime dependencies · no backend · no telemetry · MIT licensed.
