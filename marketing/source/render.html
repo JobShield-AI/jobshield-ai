@@ -6,6 +6,7 @@
   <title>JobShield AI — marketing renderer</title>
   <link rel="stylesheet" href="../../sidepanel.css" />
   <link rel="stylesheet" href="marketing.css" />
+  <link rel="stylesheet" href="store.css" />
 </head>
 <body class="canvas capture">
   <div class="stage" id="stage"></div>
@@ -486,7 +487,172 @@
       ) +
     '</div>';
 
+  /* ── Six distinct store scenes (crimson / emerald / amber / indigo / rose / cyan) ── */
+  function brandline(label) {
+    return '<div class="sc-brand"><span class="sc-mark">' + SHIELD + '</span>' +
+      '<span>JobShield AI<small>' + esc(label) + '</small></span></div>';
+  }
+
+  function scene1() {
+    var flags = [
+      ['Payment requested before interview', 'Wire transfer via a personal account'],
+      ['Company domain registered 3 weeks ago', 'Does not match the official careers page'],
+      ['Ghost-job pattern detected', 'Same role reposted 14 times in 7 days']
+    ].map(function (f) {
+      return '<div class="flag"><i></i><div><strong>' + esc(f[0]) + '</strong><span>' + esc(f[1]) + '</span></div></div>';
+    }).join('');
+    return '<div class="store-scene s1">' +
+      '<div class="sc-copy">' + brandline('Scam radar · v2.0.2') +
+        '<div class="sc-kicker" style="margin-top:26px"><i>✦</i> SCAM &amp; GHOST-JOB RADAR</div>' +
+        '<h1 class="sc-head">Spot <span class="hot">Fake &amp; Ghost Jobs</span><br />Before Applying</h1>' +
+        '<p class="sc-sub">AI reads the posting you are already viewing and exposes scam signals, ghost-job patterns and vague scope before you waste an application.</p>' +
+        '<ul class="sc-bullets"><li>28% trust score on a cloned company posting</li>' +
+          '<li>Three red flags explained in plain English</li>' +
+          '<li>One-click share card to warn other freelancers</li></ul>' +
+        '<div class="sc-cta">Free on Chrome Web Store <span>→</span></div>' +
+      '</div>' +
+      '<div class="browser"><div class="chrome"><b></b><b></b><b></b>' +
+        '<span>upwork.com/freelancers/jobs/28419037</span></div>' +
+        '<div class="bbody"><div class="jobcol"><div class="site">Urgent hiring · Upwork</div>' +
+          '<h3>Blockchain Project Manager</h3><div class="co">Global Payments Group · client since 3 days ago</div>' +
+          '<div class="facts"><span>$95 – $120 / hr</span><span>Payment before interview</span><span>Worldwide</span></div>' +
+          '<p class="para">We need an experienced manager to lead an urgent payments migration. Please send your bank details and an advance wire fee to begin onboarding today.</p>' +
+          '<div class="radar"><em></em></div></div>' +
+          '<div class="risk"><div class="risk-top"><div class="ring"><i>28%</i></div>' +
+            '<div><span class="verdict">HIGH RISK</span><small>Payment before interview, a new domain and 14 reposts in 7 days.</small></div></div>' +
+            flags + '</div></div></div>' +
+      '<div class="sc-foot foot">Protected by JobShield AI · no account required</div></div>';
+  }
+
+  function scene2() {
+    return '<div class="store-scene s2">' +
+      '<div class="headcard"><div class="nav"><b>in</b><strong>LinkedIn</strong>' +
+        '<em>linkedin.com/jobs/view/3849201</em></div>' +
+        '<div class="tag">Featured opportunity · Remote</div>' +
+        '<h3>Senior Product Designer</h3>' +
+        '<div class="co">Northstar Labs · 51–200 employees · Remote (US/EU)</div>' +
+        '<div class="chips"><span>Full-time</span><span>$130k – $165k</span><span>Design team of 8</span><span>Posted 2d ago</span></div>' +
+        '<div class="scanline"></div>' +
+        '<div class="pill"><i></i>🛡️ 88% Safe <small>· scanned automatically</small></div></div>' +
+      '<div class="trust"><h4>In-page trust badge</h4>' +
+        '<div class="row"><div class="ring"><i>88%</i></div>' +
+          '<p>Verified employer, clear deliverables and recent hiring activity all check out. Apply with confidence.</p></div>' +
+        '<div class="meter"><i></i></div>' +
+        '<div class="good"><span>✓ Domain verified</span><span>✓ Clear scope</span><span>✓ Active hiring</span></div></div>' +
+      '<div class="sc-copy">' + brandline('Auto-scan · floating badge') +
+        '<div class="sc-kicker" style="margin-top:26px"><i>✦</i> AUTO-SCAN ON JOB VIEW</div>' +
+        '<h1 class="sc-head" style="font-size:50px">Auto-Scans Every Job With <span class="hot">Live Safety Badge</span></h1>' +
+        '<p class="sc-sub">Turn on auto-scan once. JobShield reads the posting the moment you open it and drops a small trust pill beside the job title — no clicking needed.</p>' +
+        '<ul class="sc-bullets"><li>Badge colour tracks the score in real time</li>' +
+          '<li>Tap the pill to open the full report instantly</li>' +
+          '<li>Dismissible, header-safe and non-intrusive</li></ul>' +
+        '<div class="sc-cta">Turn on auto-scan <span>→</span></div></div>' +
+      '<div class="sc-foot foot">Works across nine built-in job platforms</div></div>';
+  }
+
+  function scene3() {
+    var chips = ['TypeScript', 'GraphQL', 'CI/CD'].map(function (k) {
+      return '<span class="chip"><i>+</i>' + k + '</span>';
+    }).join('');
+    function bar(name, value) {
+      return '<div class="bar"><span>' + name + '</span><div class="track"><i style="width:' + value + '%"></i></div><b>' + value + '%</b></div>';
+    }
+    return '<div class="store-scene s3">' +
+      '<div class="banner">' + brandline('ATS profile match · v2.0.2') +
+        '<h1>Beat the ATS — <em>Know Your Exact Skill Match</em></h1>' +
+        '<p>Compare any posting against your saved skills and bio in seconds.</p></div>' +
+      '<div class="dash"><div class="dash-head"><b>Profile match · Senior Frontend Engineer</b>' +
+        '<span>linkedin.com · analysed just now</span></div>' +
+        '<div class="mainrow"><div class="gauge"><div class="ring"><i><b>94<sup>%</sup></b><small>profile match</small></i></div>' +
+          '<p>Your experience aligns with the role. Add the three keywords below before applying.</p></div>' +
+          '<div class="detail"><h4>Missing keywords to include</h4>' +
+            '<p>These appear in the posting but not yet in your saved profile.</p>' +
+            '<div class="chips">' + chips + '</div>' +
+            '<div class="bars">' + bar('Skills overlap', 94) + bar('Seniority', 88) + bar('Domain terms', 76) + '</div>' +
+            '<div class="stats"><div class="stat"><b>17</b><small>skills compared</small></div>' +
+              '<div class="stat"><b>3</b><small>keywords missing</small></div>' +
+              '<div class="stat"><b>1 click</b><small>tailored proposal</small></div></div></div></div></div>' +
+      '<div class="sc-foot foot">Your profile stays in your browser · no backend</div></div>';
+  }
+
+  function scene4() {
+    var tones = [['Professional', true], ['Friendly', false], ['Bold', false]].map(function (t) {
+      return '<div class="tone' + (t[1] ? ' on' : '') + '">' + t[0] + '</div>';
+    }).join('');
+    var langs = ['Auto (Match Job)', 'English', 'Japanese', 'Spanish', 'French', 'German'].map(function (l, i) {
+      return '<span class="lang' + (i === 0 ? ' on' : '') + '">' + l + '</span>';
+    }).join('');
+    return '<div class="store-scene s4"><div class="diag"></div>' +
+      '<div class="left">' + brandline('Proposal writer · v2.0.2') +
+        '<div class="sc-kicker" style="margin-top:26px"><i>✦</i> HUMAN-SOUNDING PROPOSALS</div>' +
+        '<h1 class="sc-head">1-Click Proposals,<br /><span class="cool">In Your Voice</span></h1>' +
+        '<p class="sc-sub">Your saved bio, the real job description and a tone of your choice — written in six output languages.</p>' +
+        '<div class="controls"><span class="ctl-label">Tone</span><div class="tones">' + tones + '</div>' +
+          '<span class="ctl-label" style="margin-top:18px">Output language</span><div class="langs">' + langs + '</div>' +
+          '<div class="gen">✦ Generate tailored proposal</div></div>' +
+        '<div class="sc-cta">Copy or regenerate instantly <span>→</span></div></div>' +
+      '<div class="right"><div class="doc-head"><b>Your proposal</b><span>Professional · English · 56 words</span></div>' +
+        '<div class="doc">' + esc(SHORT_PROPOSAL) + '</div>' +
+        '<div class="doc-end"><span>From your profile — nothing invented</span><span class="copy">Copy</span></div></div>' +
+      '<div class="sc-foot foot">No AI clichés · no fabricated experience</div></div>';
+  }
+
+  function scene5() {
+    return '<div class="store-scene s5">' +
+      '<div class="social"><div class="top"><span class="sc-mark">' + SHIELD + '</span>JobShield AI · Warning</div>' +
+        '<h3>Urgent: Blockchain Project Manager</h3>' +
+        '<div class="co" style="font-size:10px;color:#a98da0">Global Payments Group · <span class="redact">••••@••••.com</span></div>' +
+        '<div class="score"><b>28%</b><span>Trust Score</span><em>HIGH RISK</em></div>' +
+        '<div class="line"></div>' +
+        '<div class="fl"><i></i><span>Payment requested before interview via a personal wire transfer.</span></div>' +
+        '<div class="fl"><i></i><span>Company domain registered three weeks ago.</span></div>' +
+        '<div class="fl"><i></i><span>Same role reposted 14 times in seven days.</span></div>' +
+        '<div class="watermark">Protected by JobShield AI · personal data redacted</div></div>' +
+      '<div class="copy">' + brandline('Viral share card · v2.0.2') +
+        '<div class="sc-kicker" style="margin-top:30px"><i>✦</i> 1-CLICK SHAREABLE WARNING CARDS</div>' +
+        '<h1 class="sc-head">Warn Other Freelancers With <span class="hot">1-Click Share Cards</span></h1>' +
+        '<p class="sc-sub">Turn a red-flag report into a clean 1080×1350 PNG. Emails, phone numbers and links are redacted automatically, so you can post a warning safely.</p>' +
+        '<div class="dest"><span>LinkedIn</span><span>X / Twitter</span><span>Reddit</span></div>' +
+        '<div class="privacy"><b>Privacy first.</b> Your bio, skills and API key are never drawn onto the card.</div>' +
+        '<div class="sc-cta">Download or copy the card <span>→</span></div></div>' +
+      '<div class="sc-foot foot">Free &amp; open source · MIT licensed</div></div>';
+  }
+
+  function scene6() {
+    var providers = [
+      ['G', 'Google Gemini', 'Free default'], ['N', 'NVIDIA NIM', 'Free tier friendly'],
+      ['G', 'Groq', 'Ultra-fast free tier'], ['O', 'OpenRouter', 'Free models'],
+      ['{ }', 'Custom / Ollama', 'Your own endpoint']
+    ].map(function (p, i) {
+      return '<div class="provider' + (i === 0 ? ' hot' : '') + '"><i>' + p[0] + '</i><div><b>' + p[1] + '</b><small>' + p[2] + '</small></div></div>';
+    }).join('');
+    var platforms = ['Upwork', 'LinkedIn', 'Indeed', 'Fiverr', 'Glassdoor', 'Freelancer', 'Wellfound', 'Toptal', 'RemoteOK'].map(function (p, i) {
+      return '<div class="platform"><i>' + (i + 1) + '</i>' + p + '</div>';
+    }).join('');
+    return '<div class="store-scene s6">' +
+      '<div class="top">' + brandline('Five AI providers · nine platforms') +
+        '<h1>5 Free AI Providers · <em>9 Global Job Platforms</em></h1>' +
+        '<p>Bring your own key, or start free. One extension covers every job board you already use.</p></div>' +
+      '<div class="cols"><div class="box"><h4>Settings drawer · AI provider</h4>' +
+        '<p>Keys are stored locally and tested before saving.</p>' +
+        '<div class="providers">' + providers + '</div>' +
+        '<div class="stats"><div class="stat"><b>5</b><small>AI providers</small></div>' +
+          '<div class="stat"><b>0</b><small>telemetry</small></div></div></div>' +
+        '<div class="box"><h4>Built-in job platforms</h4>' +
+          '<p>Smart selectors per site, plus your own custom domains.</p>' +
+          '<div class="platforms">' + platforms + '</div>' +
+          '<div class="stats"><div class="stat"><b>9</b><small>built-in sites</small></div>' +
+            '<div class="stat"><b>∞</b><small>custom whitelist</small></div></div></div></div>' +
+      '<div class="sc-foot foot">Chrome &amp; Edge · Manifest V3 · open source</div></div>';
+  }
+
   var views = {
+    'store-1-scam-radar': scene1,
+    'store-2-auto-badge': scene2,
+    'store-3-ats-match': scene3,
+    'store-4-proposal-writer': scene4,
+    'store-5-viral-share': scene5,
+    'store-6-multi-ai': scene6,
     store1: function () { return slide(store1); },
     store2: function () { return slide(store2); },
     store3: function () { return slide(store3); },

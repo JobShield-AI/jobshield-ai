@@ -8,6 +8,7 @@ Requires: Chrome at the standard Windows path, Pillow, imageio-ffmpeg.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -34,13 +35,16 @@ if not CHROME.exists():
     CHROME = Path(shutil.which("chrome") or shutil.which("google-chrome") or str(CHROME))
 
 STILLS = [
-    ("store1", "store-1-trust-score.png", 1280, 800),
-    ("store2", "store-2-safe-job.png", 1280, 800),
-    ("store3", "store-3-proposal.png", 1280, 800),
-    ("store4", "store-4-multi-ai.png", 1280, 800),
+    ("store-1-scam-radar", "store-1-scam-radar.png", 1280, 800),
+    ("store-2-auto-badge", "store-2-auto-badge.png", 1280, 800),
+    ("store-3-ats-match", "store-3-ats-match.png", 1280, 800),
+    ("store-4-proposal-writer", "store-4-proposal-writer.png", 1280, 800),
+    ("store-5-viral-share", "store-5-viral-share.png", 1280, 800),
+    ("store-6-multi-ai", "store-6-multi-ai.png", 1280, 800),
     ("promo-small", "promo-small-440x280.png", 440, 280),
     ("marquee", "promo-marquee-1400x560.png", 1400, 560),
 ]
+STORE_STILLS = STILLS[:6]
 
 DEMO_W, DEMO_H = 960, 600
 DEMO_FRAMES = 84
@@ -136,6 +140,7 @@ def verify(paths: list[Path]) -> dict:
     for p in paths:
         entry: dict = {"bytes": p.stat().st_size, "kib": round(p.stat().st_size / 1024, 1)}
         if p.suffix.lower() == ".png":
+            entry["sha256"] = hashlib.sha256(p.read_bytes()).hexdigest()
             with Image.open(p) as img:
                 entry["size"] = list(img.size)
                 entry["mode"] = img.mode
@@ -156,6 +161,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stills-only", action="store_true")
     ap.add_argument("--demo-only", action="store_true")
+    ap.add_argument("--store-only", action="store_true",
+                    help="re-render the six store screenshots, keep other assets and verify all")
     args = ap.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -164,13 +171,17 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="jsai-chrome-") as prof:
         profile = Path(prof)
         if not args.demo_only:
-            for mode, name, w, h in STILLS:
+            for mode, name, w, h in (STORE_STILLS if args.store_only else STILLS):
                 target = OUT / name
                 print(f"[render] {name}  {w}x{h}", flush=True)
                 render(mode, w, h, target, SUPERSAMPLE, profile)
                 outputs.append(target)
 
-        if not args.stills_only:
+        if args.store_only:
+            # Keep promo tiles and the demo untouched, but still record them in the report.
+            outputs = [OUT / name for _, name, _, _ in STILLS] + [OUT / "demo.gif", OUT / "demo.mp4"]
+
+        if not args.stills_only and not args.store_only:
             print(f"[render] demo frames  1..{DEMO_FRAMES} @ {DEMO_W}x{DEMO_H}", flush=True)
             with tempfile.TemporaryDirectory(prefix="jsai-frames-") as frame_tmp:
                 FRAMES = Path(frame_tmp)
@@ -200,6 +211,11 @@ def main() -> int:
     if report["demo.gif"]["size"] != [DEMO_W, DEMO_H]:
         print("ERROR: wrong GIF dimensions", file=sys.stderr)
         return 1
+    hashes = [report[name]["sha256"] for _, name, _, _ in STORE_STILLS]
+    if len(set(hashes)) != len(hashes):
+        print("ERROR: store screenshots are not visually distinct", file=sys.stderr)
+        return 1
+    print(f"All {len(hashes)} store screenshots have unique hashes.")
     print("\nAll assets verified.")
     return 0
 

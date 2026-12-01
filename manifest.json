@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "JobShield AI — Multi-Provider Job Scam Detector & Proposal Writer",
   "short_name": "JobShield AI",
-  "version": "2.0.1",
-  "description": "Auto-scan job posts across 9 platforms, get a Trust Score, ATS profile match and red flags from Gemini, NVIDIA NIM, Groq, OpenRouter or your own endpoint — then share a warning card and write a tailored proposal.",
+  "version": "2.0.2",
+  "description": "Detect fake & ghost jobs, check ATS resume match, and write tailored proposals on Upwork & LinkedIn. Free & open-source.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",

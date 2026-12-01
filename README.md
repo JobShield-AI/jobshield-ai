@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JobShield-AI/jobshield-ai/releases/latest"><img src="https://img.shields.io/badge/%E2%87%93%EF%B8%8F_Download_Latest_Release_%28v2.0.1_ZIP%29-2ea043?style=for-the-badge&logo=github&logoColor=white" alt="⬇️ Download Latest Release (v2.0.1 ZIP)" /></a>
+  <a href="https://github.com/JobShield-AI/jobshield-ai/releases/latest"><img src="https://img.shields.io/badge/%E2%87%93%EF%B8%8F_Download_Latest_Release_%28v2.0.2_ZIP%29-2ea043?style=for-the-badge&logo=github&logoColor=white" alt="⬇️ Download Latest Release (v2.0.2 ZIP)" /></a>
 </p>
 
 > A Manifest V3 side panel that watches the job posting you're already viewing, scores it for scam / ghost-job risk, measures **ATS profile match**, and writes a tailored proposal. Pick from **five AI providers** — Google Gemini, NVIDIA NIM, Groq, OpenRouter, or your own OpenAI-compatible endpoint (including local Ollama). Auto-scan drops a floating trust badge right next to the job title, and a one-click share card lets you warn other freelancers.
@@ -51,6 +51,10 @@ Dark glassmorphism UI · zero runtime dependencies · no backend · no telemetry
 | **9 platforms + custom sites** | Upwork, LinkedIn, Fiverr, Indeed, Glassdoor, Freelancer.com, Wellfound (AngelList), Toptal and RemoteOK ship in the manifest. Add your own job-board domains in Settings. |
 | **ATS profile match** | The same analysis call compares the posting with your saved bio/skills and returns a **Profile Match %** plus up to five missing keywords. No second API call, no extra quota. |
 | **Viral share card** | **Share** renders a 1080×1350 PNG on HTML5 Canvas with the Trust Score, red flags and a `Protected by JobShield AI` watermark. Emails, phone numbers and links are redacted; your profile and key are never drawn. Download the PNG or copy the image/text. |
+
+### v2.0.2 — store listing fix
+
+The Chrome Web Store description field is limited to 132 characters. The previous 212-character description was shortened to 120 characters, and `tools/validate.mjs` now enforces `manifest.description.length <= 132` so the listing cannot regress.
 
 ### v2.0.1 — live-testing fixes (jp.indeed.com)
 
@@ -307,14 +311,16 @@ Pillow is the only optional dependency, and only for regeneration — the extens
 
 ## Store & social assets
 
-Ready-to-upload assets live in [`marketing/`](marketing/). All screenshots are captured with headless Chrome from the extension's own stylesheet, so the mockups match the shipped UI.
+Ready-to-upload assets live in [`marketing/`](marketing/). All screenshots are captured with headless Chrome from the extension's own stylesheet, so the mockups match the shipped UI. The six store shots each use a distinct gradient, layout orientation and feature focus, so neither the Chrome Web Store nor Edge Partner Center will flag them as duplicates.
 
 | File | Size | Use |
 |---|---|---|
-| `marketing/store-1-trust-score.png` | 1280×800 | Chrome Web Store screenshot 1 — scam warning |
-| `marketing/store-2-safe-job.png` | 1280×800 | Chrome Web Store screenshot 2 — verified posting |
-| `marketing/store-3-proposal.png` | 1280×800 | Chrome Web Store screenshot 3 — ATS match + proposal |
-| `marketing/store-4-multi-ai.png` | 1280×800 | Chrome Web Store screenshot 4 — five AI providers |
+| `marketing/store-1-scam-radar.png` | 1280×800 | Scam & ghost-job radar — 28% high-risk warning |
+| `marketing/store-2-auto-badge.png` | 1280×800 | Auto-scan and the in-page 88% floating trust badge |
+| `marketing/store-3-ats-match.png` | 1280×800 | 94% ATS profile match and missing keywords |
+| `marketing/store-4-proposal-writer.png` | 1280×800 | 3 tones, 6 output languages, tailored proposal |
+| `marketing/store-5-viral-share.png` | 1280×800 | 1-click redacted social warning card |
+| `marketing/store-6-multi-ai.png` | 1280×800 | 5 AI providers and 9 job platforms |
 | `marketing/promo-small-440x280.png` | 440×280 | Chrome Web Store small promo tile |
 | `marketing/promo-marquee-1400x560.png` | 1400×560 | Chrome Web Store marquee promo tile |
 | `marketing/demo.gif` | 960×600, 7 s | GitHub README / Reddit / forum posts |
@@ -323,10 +329,11 @@ Ready-to-upload assets live in [`marketing/`](marketing/). All screenshots are c
 Regenerate every asset (requires Chrome, Pillow and `imageio-ffmpeg`):
 
 ```bash
-python marketing/source/generate.py
+python marketing/source/generate.py            # everything
+python marketing/source/generate.py --store-only  # just the six store screenshots
 ```
 
-`marketing/source/validation.json` records the verified pixel dimensions and file sizes.
+`marketing/source/validation.json` records verified pixel dimensions, file sizes, SHA-256 hashes and a uniqueness check for the six store screenshots.
 
 ---
 
@@ -335,7 +342,7 @@ python marketing/source/generate.py
 Two dependency-free commands:
 
 ```bash
-node tools/validate.mjs         # 113 static checks: manifest, assets, ESM/IIFE, MV3, DOM ids, v2.0.1 fixes
+node tools/validate.mjs         # 115 static checks: manifest, assets, ESM/IIFE, MV3, DOM ids, store-safe description
 node tools/functional-test.mjs  # 40 functional checks: providers, JSON sanitizer, languages, ATS, share, mock fetch
 # or: npm run validate && npm test   (npm is not required; no install step)
 ```

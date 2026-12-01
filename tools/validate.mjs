@@ -49,6 +49,10 @@ try { manifest = JSON.parse(read('manifest.json')); ok('manifest.json is valid J
 catch (e) { ok('manifest.json is valid JSON', false, e.message); process.exit(1); }
 
 ok('manifest_version is 3', manifest.manifest_version === 3);
+ok('manifest description exists', typeof manifest.description === 'string' && manifest.description.length > 0);
+ok('manifest description is <= 132 chars (store limit)',
+  typeof manifest.description === 'string' && manifest.description.length <= 132,
+  typeof manifest.description === 'string' ? manifest.description.length + ' chars' : 'missing');
 ok('side_panel.default_path is declared', !!manifest.side_panel?.default_path);
 ok('background service_worker is ESM', manifest.background?.type === 'module');
 ok('minimum_chrome_version >= 116', Number(manifest.minimum_chrome_version) >= 116);
@@ -170,12 +174,12 @@ ok('settings exposes custom site whitelist', /id="customSitesInput"/.test(html))
 ok('share card renders via canvas', /getContext\('2d'\)/.test(read('sidepanel/share.js')));
 ok('share card keeps watermark', /Protected by JobShield AI/.test(read('sidepanel/share.js')));
 
-console.log('\n== v2.0.1 live-testing fixes ==');
+console.log('\n== v2.0.2 live-testing fixes ==');
 const providersSrc = stripComments(read('sidepanel/providers.js'));
 const aiSrc = stripComments(read('sidepanel/ai.js'));
 const badgeSrc = stripComments(read('content/badge.js'));
 const cssSrc = read('sidepanel.css');
-ok('manifest version is 2.0.1', manifest.version === '2.0.1');
+ok('manifest version is 2.0.2', manifest.version === '2.0.2');
 ok('Gemini forces native JSON MIME type', /responseMimeType\s*:\s*'application\/json'/.test(providersSrc));
 ok('shared JSON sanitizer exported and consumed by analysis',
   /export function parseModelJson/.test(providersSrc) && /parseModelJson/.test(aiSrc));

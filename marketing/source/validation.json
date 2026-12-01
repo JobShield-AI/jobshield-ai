@@ -1,34 +1,58 @@
 {
-  "store-1-trust-score.png": {
-    "bytes": 554366,
-    "kib": 541.4,
+  "store-1-scam-radar.png": {
+    "bytes": 478224,
+    "kib": 467.0,
+    "sha256": "1b4f558a54c45a3cd3d9d450e06892e07becbb8369d763a2eea6895b8da81244",
     "size": [
       1280,
       800
     ],
     "mode": "RGB"
   },
-  "store-2-safe-job.png": {
-    "bytes": 547889,
-    "kib": 535.0,
+  "store-2-auto-badge.png": {
+    "bytes": 448357,
+    "kib": 437.8,
+    "sha256": "20d90a1b4d8b1549509661db6cc0285ce02e7e8cad21b84249d815f72c2de0f9",
     "size": [
       1280,
       800
     ],
     "mode": "RGB"
   },
-  "store-3-proposal.png": {
-    "bytes": 557882,
-    "kib": 544.8,
+  "store-3-ats-match.png": {
+    "bytes": 409902,
+    "kib": 400.3,
+    "sha256": "68c53cbdc8ae56b71697669a69c22e6505b914aafa6dacb0dcbd23fa729871ad",
     "size": [
       1280,
       800
     ],
     "mode": "RGB"
   },
-  "store-4-multi-ai.png": {
-    "bytes": 518400,
-    "kib": 506.2,
+  "store-4-proposal-writer.png": {
+    "bytes": 422474,
+    "kib": 412.6,
+    "sha256": "4a82f468aace51047fd6d76202fed9696d12045157b90b12f1f5c98ff13a22cf",
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "store-5-viral-share.png": {
+    "bytes": 398438,
+    "kib": 389.1,
+    "sha256": "215e6f88612ddb8d7e1630c132ba0e86cd540e147bd16eff1f8d4428e848fabd",
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "store-6-multi-ai.png": {
+    "bytes": 362137,
+    "kib": 353.6,
+    "sha256": "da2b523a2103e6ab356b8d3fee96fe27523188b5f145757e60a69e01172c979f",
     "size": [
       1280,
       800
@@ -38,6 +62,7 @@
   "promo-small-440x280.png": {
     "bytes": 85535,
     "kib": 83.5,
+    "sha256": "407ebd3fb9375f9d69ecb386a9cb305eb809da7d40e6a42df740bccb79f1657e",
     "size": [
       440,
       280
@@ -47,6 +72,7 @@
   "promo-marquee-1400x560.png": {
     "bytes": 428888,
     "kib": 418.8,
+    "sha256": "9944417af980c0528751b44622da7aa5aab943992b699297137e523acd19b4ca",
     "size": [
       1400,
       560
