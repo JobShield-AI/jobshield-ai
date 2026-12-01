@@ -1,0 +1,33 @@
+# Python (icon generator)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Packaging artefacts (never commit a built extension with a real key in it)
+*.zip
+*.crx
+*.pem
+dist/
+build/
+# The signed-off release bundle is an intentional, reviewed exception
+!release/*.zip
+
+# WorkBuddy session/project data (not part of the extension)
+.workbuddy/
+
+# Local secrets / scratch
+.env
+.env.*
+*.local.json
+scratch/
+
+# Node (not used by the extension, but keep contributors' tooling clean)
+node_modules/

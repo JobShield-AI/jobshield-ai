@@ -1,0 +1,72 @@
+{
+  "store-1-trust-score.png": {
+    "bytes": 554366,
+    "kib": 541.4,
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "store-2-safe-job.png": {
+    "bytes": 547889,
+    "kib": 535.0,
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "store-3-proposal.png": {
+    "bytes": 557882,
+    "kib": 544.8,
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "store-4-multi-ai.png": {
+    "bytes": 518400,
+    "kib": 506.2,
+    "size": [
+      1280,
+      800
+    ],
+    "mode": "RGB"
+  },
+  "promo-small-440x280.png": {
+    "bytes": 85535,
+    "kib": 83.5,
+    "size": [
+      440,
+      280
+    ],
+    "mode": "RGB"
+  },
+  "promo-marquee-1400x560.png": {
+    "bytes": 428888,
+    "kib": 418.8,
+    "size": [
+      1400,
+      560
+    ],
+    "mode": "RGB"
+  },
+  "demo.gif": {
+    "bytes": 616054,
+    "kib": 601.6,
+    "size": [
+      960,
+      600
+    ],
+    "frames": 84,
+    "duration_s": 7.0
+  },
+  "demo.mp4": {
+    "bytes": 171773,
+    "kib": 167.7,
+    "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 960x600, 194 kb/s, 12 fps, 12 tbr, 12288 tbn (default)",
+    "duration_s": 7.0
+  }
+}

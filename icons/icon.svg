@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>JobShield AI</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1728"/>
+      <stop offset="1" stop-color="#1c2c4c"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7df3dc"/>
+      <stop offset="1" stop-color="#8ea2ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="none" stroke="url(#edge)" stroke-opacity=".38" stroke-width="2"/>
+  <path d="M64 16 106 31 V62 C106 88 88 104 64 114 C40 104 22 88 22 62 V31 Z"
+        fill="#5eead4" fill-opacity=".13" stroke="url(#edge)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M46 62 L58 74 L84 46" fill="none" stroke="#eafff9" stroke-width="9"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JobShield AI — marketing renderer</title>
+  <link rel="stylesheet" href="../../sidepanel.css" />
+  <link rel="stylesheet" href="marketing.css" />
+</head>
+<body class="canvas capture">
+  <div class="stage" id="stage"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var params = new URLSearchParams(location.search);
+  var mode = params.get('mode') || 'store1';
+  var frame = parseInt(params.get('f') || '0', 10);
+
+  var SHIELD = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">' +
+    '<path d="M24 3.5 40.5 10v12.2c0 10.4-6.7 18.6-16.5 22.3C14.2 40.8 7.5 32.6 7.5 22.2V10L24 3.5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>' +
+    '<path d="m16.6 23.6 5.2 5.2 10-10.6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-opacity=".4" stroke-width="1.3"/>' +
+    '<path d="m7.8 12.2 2.9 2.9 5.6-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  var CURSOR = '<svg viewBox="0 0 23 27" width="23" height="27" aria-hidden="true">' +
+    '<path d="M2 1.5v20.2l5.4-5.1 3.7 8.3 4-1.8-3.7-8.1h7.1L2 1.5Z" fill="#fff" stroke="#07101f" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+  var GEAR = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.05-.06a1.6 1.6 0 0 0-1.78-.32 1.6 1.6 0 0 0-.97 1.47V21a1.9 1.9 0 1 1-3.8 0v-.11a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06A1.6 1.6 0 0 0 5.3 15a1.6 1.6 0 0 0-1.47-.97H3.7a1.9 1.9 0 1 1 0-3.8h.11A1.6 1.6 0 0 0 5.3 9.2a1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.9 1.9 0 1 1 2.7-2.7l.06.06A1.6 1.6 0 0 0 9.4 5a1.6 1.6 0 0 0 .97-1.47V3.4a1.9 1.9 0 1 1 3.8 0v.11A1.6 1.6 0 0 0 15.2 5a1.6 1.6 0 0 0 1.77-.32l.05-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06A1.6 1.6 0 0 0 19.4 9.2v.05a1.6 1.6 0 0 0 1.47.97h.13a1.9 1.9 0 1 1 0 3.8h-.11a1.6 1.6 0 0 0-1.49.98Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function esc(s) {
+    return String(s).replace(/[&<>]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
+    });
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function ease(t) { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function topbar(status, busy) {
+    return '<header class="topbar">' +
+      '<div class="brand">' +
+        '<div class="brand-mark" aria-hidden="true">' + SHIELD + '</div>' +
+        '<div class="brand-text"><h1>JobShield <span>AI</span></h1><p>Scam radar &amp; proposal writer</p></div>' +
+      '</div>' +
+      '<div class="topbar-actions">' +
+        '<span class="live-chip"><i class="live-dot ' + (busy ? 'is-busy' : '') + '"></i><span>' + esc(status || 'Ready') + '</span></span>' +
+        '<button class="icon-btn" type="button">' + GEAR + '</button>' +
+      '</div>' +
+    '</header>';
+  }
+
+  function sourceCard(o) {
+    o = o || {};
+    var meta = '';
+    if (!o.compact) {
+      meta = '<div class="meta-grid">' +
+        '<div class="meta-item"><span class="meta-key">Budget</span><span class="meta-val">' + esc(o.budget || '—') + '</span></div>' +
+        '<div class="meta-item"><span class="meta-key">Location</span><span class="meta-val">' + esc(o.location || '—') + '</span></div>' +
+        '<div class="meta-item"><span class="meta-key">Type</span><span class="meta-val">' + esc(o.type || '—') + '</span></div>' +
+        '<div class="meta-item"><span class="meta-key">Extracted</span><span class="meta-val">' + esc(o.chars || '—') + '</span></div>' +
+      '</div>';
+    }
+    return '<section class="card rise">' +
+      '<div class="card-head"><div class="card-head-left">' +
+        '<span class="card-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 7V5.4A1.9 1.9 0 0 1 10.4 3.5h3.2a1.9 1.9 0 0 1 1.9 1.9V7M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>' +
+        '<div><h2>Current page</h2><p class="card-sub">' + esc(o.source || 'Job posting detected') + '</p></div>' +
+      '</div><button class="mini-btn"><span>Rescan</span></button></div>' +
+      (o.noBadges ? '' :
+        '<div class="badge-row"><span class="badge badge-site">' + esc(o.site || 'upwork.com') + '</span>' +
+        '<span class="badge ' + (o.confidenceClass || 'is-low') + '">' + esc(o.confidence || 'High confidence') + '</span>' +
+        '<span class="badge badge-quiet">' + esc(o.tag || 'Auto-detected') + '</span></div>') +
+      '<h3 class="job-title">' + esc(o.title || 'Job title') + '</h3>' +
+      '<p class="job-company">' + esc(o.company || 'Company') + '</p>' + meta +
+    '</section>';
+  }
+
+  function matchBlock(m) {
+    if (!m) return '';
+    var chips = (m.keywords || []).map(function (k) {
+      return '<span class="match-chip">' + esc(k) + '</span>';
+    }).join('');
+    return '<div class="match-block">' +
+      '<div class="match-head"><span class="eyebrow">ATS profile match</span><strong class="match-score">' + m.score + '%</strong></div>' +
+      '<div class="match-track"><div class="match-fill" style="width:' + m.score + '%"></div></div>' +
+      '<div class="match-missing"><span class="match-label">Keywords to add to your application</span>' +
+      '<div class="match-chips">' + chips + '</div></div>' +
+    '</div>';
+  }
+
+  function flagList(items, tone) {
+    if (!items || !items.length) return '<p class="flag-none">None detected.</p>';
+    return '<ul class="flag-list">' + items.map(function (f) {
+      return '<li class="flag-item ' + tone + '"><span class="dot"></span><div><strong>' + esc(f[0]) + '</strong><span>' + esc(f[1]) + '</span></div></li>';
+    }).join('') + '</ul>';
+  }
+
+  function resultCard(o) {
+    var tone = o.tone || 'bad';
+    var ring = tone === 'bad' ? 'var(--bad)' : tone === 'good' ? 'var(--good)' : 'var(--warn)';
+    var pillClass = tone === 'bad' ? 'is-bad' : tone === 'good' ? 'is-good' : 'is-warn';
+    var score = Math.round(o.score || 0);
+    var signals = (o.hideSignals ? [] : (o.signals || [])).map(function (s) {
+      return '<div class="signal"><span class="signal-name">' + esc(s[0]) + '</span>' +
+        '<div class="signal-track"><i style="width:' + s[1] + '%"></i></div>' +
+        '<span class="signal-num">' + s[1] + '</span></div>';
+    }).join('');
+    var flags = '';
+    if (o.showFlags !== false) {
+      if (!o.hideRed) {
+        flags += '<div class="flag-section"><h4 class="flag-title flag-red"><i></i> Red flags <span class="flag-count">' + (o.red || []).length + '</span></h4>' +
+          flagList(o.red, 'red') + '</div>';
+      }
+      if (!o.hideGreen) {
+        flags += '<div class="flag-section"><h4 class="flag-title flag-green"><i></i> What looks good <span class="flag-count">' + (o.green || []).length + '</span></h4>' +
+          flagList(o.green, 'green') + '</div>';
+      }
+    }
+    var recommend = o.recommend ? '<div class="recommend"><span class="recommend-label">Next step</span><p>' + esc(o.recommend) + '</p></div>' : '';
+    return '<section class="card result-card ' + (o.compact ? 'compact' : '') + '" style="--score:' + score + '">' +
+      '<div class="card-head"><div class="card-head-left">' +
+        '<span class="card-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v6.1c0 4.9-3.2 8.7-8 10.1-4.8-1.4-8-5.2-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v4.6M12 16.2h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>' +
+        '<div><h2>Trust score</h2><p class="card-sub">' + esc(o.meta || 'Analysed with Gemini 2.5 Flash') + '</p></div>' +
+      '</div><div class="result-head-actions"><span class="verdict-pill ' + pillClass + '">' + esc(o.verdict) + '</span>' +
+        '<button class="mini-btn"><span>Share</span></button></div></div>' +
+      '<div class="score-block"><div class="score-ring" style="--score:' + score + ';--ring-color:' + ring + '">' +
+        '<div class="score-ring-inner"><span class="score-number">' + score + '</span><span class="score-unit">%</span></div></div>' +
+        '<div class="score-copy"><span class="eyebrow">Confidence in this posting</span><p>' + esc(o.summary || '') + '</p></div></div>' +
+      (o.compact ? '' :
+        '<div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + score + '%"></div></div>' +
+        '<div class="bar-legend"><span>High risk</span><span>Caution</span><span>Solid</span></div></div>') +
+      matchBlock(o.match) +
+      (signals ? '<div class="signals">' + signals + '</div>' : '') +
+      flags + recommend +
+    '</section>';
+  }
+
+  function proposalCard(text, words) {
+    return '<section class="card proposal-card">' +
+      '<div class="card-head"><div class="card-head-left">' +
+        '<span class="card-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.5 7.5 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>' +
+        '<div><h2>Your proposal</h2><p class="card-sub">' + words + ' words · Professional tone</p></div>' +
+      '</div><button class="mini-btn"><span>Copy</span></button></div>' +
+      '<div class="proposal-body">' + esc(text) + '</div>' +
+      '<div class="row-end"><button class="mini-btn"><span>Regenerate</span></button></div>' +
+    '</section>';
+  }
+
+  function skeleton(label, f) {
+    var pos = ((f * 26) % 240) - 120;
+    function line(w) {
+      return '<div class="skel skel-line ' + w + ' shimmer" style="background-position:' + pos + 'px 0"></div>';
+    }
+    return '<section class="card skeleton-card">' +
+      '<div class="skeleton-head"><span class="spinner"></span><span>' + esc(label) + '</span></div>' +
+      line('w70') + line('w95') + line('w88') + line('w60') +
+      '<div class="skel skel-block shimmer" style="background-position:' + pos + 'px 0"></div>' +
+    '</section>';
+  }
+
+  function actionBar(active) {
+    var a = active === 'analyze' ? ' is-cta' : '';
+    var p = active === 'proposal' ? ' is-cta' : '';
+    return '<footer class="action-bar">' +
+      '<div class="tone-row"><span class="tone-label">Tone</span><div class="segmented">' +
+        '<button class="seg is-active" type="button">Professional</button>' +
+        '<button class="seg" type="button">Friendly</button>' +
+        '<button class="seg" type="button">Bold</button>' +
+      '</div></div>' +
+      '<div class="action-row">' +
+        '<button class="btn btn-primary' + a + '" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v6.1c0 4.9-3.2 8.7-8 10.1-4.8-1.4-8-5.2-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.9 12.3 2.2 2.2 4.3-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Analyze</span></button>' +
+        '<button class="btn btn-ghost' + p + '" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Write proposal</span></button>' +
+      '</div>' +
+    '</footer>';
+  }
+
+  function orbs() {
+    return '<div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>';
+  }
+
+  function panelShell(inner, opts) {
+    opts = opts || {};
+    return '<div class="panel-slot ' + (opts.demo ? 'demo' : '') + '">' +
+      '<div class="panel-frame"><div class="panel">' + orbs() +
+        '<div class="app">' + topbar(opts.status, opts.busy) +
+          '<main class="scroll">' + inner + '</main>' + actionBar(opts.active) +
+        '</div>' +
+      '</div></div>' + (opts.badge || '') +
+    '</div>';
+  }
+
+  function pill(text, tone, bottom) {
+    return '<div class="float-pill ' + (tone || '') + (bottom ? ' bottom' : '') + '">' +
+      '<span class="pip"></span>' + esc(text) + '</div>';
+  }
+
+  function slide(o) {
+    var bullets = (o.bullets || []).map(function (b) {
+      return '<li>' + CHECK + '<span>' + b + '</span></li>';
+    }).join('');
+    return '<div class="slide ' + (o.klass || '') + '">' +
+      '<div class="copy">' +
+        '<div class="brandline"><div class="mark">' + SHIELD + '</div><div><b>JobShield AI</b><small>Chrome extension · v2.0</small></div></div>' +
+        '<div class="kicker"><span class="spark">✦</span>' + esc(o.kicker) + '</div>' +
+        '<h1 class="headline">' + o.headline + '</h1>' +
+        '<p class="sub">' + esc(o.sub) + '</p>' +
+        '<ul class="bullets">' + bullets + '</ul>' +
+        '<div class="cta-row"><span class="cta">' + esc(o.cta || 'Free on Chrome Web Store') + '</span>' +
+          '<span class="cta-note">' + esc(o.ctaNote || 'No account · no telemetry') + '</span></div>' +
+      '</div>' + o.panel +
+    '</div>';
+  }
+
+  var PROPOSAL_TEXT = 'Hi Northstar team — I\'ve spent six years turning messy B2B dashboards into clean, shippable flows. Your brief for a design-system rebuild lines up closely with the component library I led at Meridian, where we cut design-to-dev handoff time by 40%.\n\nI\'d start with a two-week audit of the current patterns, then ship a token set, documented components and an accessibility pass. Happy to walk you through before/after examples.\n\n— Alex';
+
+  var SHORT_PROPOSAL = 'Hi Northstar team — I\'ve spent six years turning messy B2B dashboards into clean, shippable flows. Your design-system rebuild matches the component library I led at Meridian, where we cut handoff time by 40%.\n\nPlan: a two-week audit, then accessible tokens and documented patterns.\n\n— Alex';
+
+  var store1 = {
+    kicker: 'TRUST SCORE · INSTANT ANALYSIS',
+    headline: 'Spot <span class="danger">Fake &amp; Ghost Jobs</span><br />Instantly',
+    sub: 'AI scans every posting for scam signals, ghost-job markers and vague scope — before you waste a single application.',
+    bullets: [
+      '<strong>28% trust score</strong> on a cloned company posting',
+      'Red flags explained in plain English, not jargon',
+      'One-click share card to warn other freelancers'
+    ],
+    cta: 'Free on Chrome Web Store',
+    ctaNote: 'No account required',
+    panel: panelShell(
+      sourceCard({
+        site: 'upwork.com', confidence: 'High confidence', confidenceClass: 'is-low',
+        title: 'Urgent: Blockchain Project Manager',
+        company: 'Global Payments Group · client since 3 days ago', compact: true
+      }) +
+      resultCard({
+        score: 28, tone: 'bad', verdict: 'HIGH RISK', meta: 'Analysed with Gemini 2.5 Flash',
+        summary: 'Payment before interview, a freshly registered domain and a role reposted 14 times.',
+        hideSignals: true,
+        red: [
+          ['Payment requested before interview', 'Wire transfer via a personal account'],
+          ['Company domain registered 3 weeks ago', 'Does not match the official careers page'],
+          ['Ghost-job pattern detected', 'Same role reposted 14 times in 7 days']
+        ],
+        hideGreen: true,
+        recommend: 'Do not pay or share documents. Verify the company domain first.'
+      }), { badge: pill('⚠️ 28% High Risk', 'bad') }
+    )
+  };
+
+  var store2 = {
+    kicker: 'VERIFIED POSTINGS · CLEAN SIGNALS',
+    headline: 'Apply With<br /><span class="accent">100% Confidence</span>',
+    sub: 'See the green signals behind a real opportunity — plus how well your own profile matches the role.',
+    bullets: [
+      '<strong>88% trust score</strong> with verified company details',
+      'ATS match score and the keywords you are missing',
+      'A tailored proposal built from your saved bio'
+    ],
+    panel: panelShell(
+      sourceCard({
+        site: 'linkedin.com', confidence: 'High confidence', confidenceClass: 'is-high',
+        source: 'linkedin.com · auto-detected', noBadges: true,
+        title: 'Senior Product Designer',
+        company: 'Northstar Labs · verified employer · Remote (US/EU)', compact: true
+      }) +
+      resultCard({
+        score: 88, tone: 'good', verdict: 'SAFE · VERIFIED', meta: 'Analysed with Groq · llama-3.3-70b',
+        summary: 'Official domain, clear deliverables and verified hiring activity.',
+        hideSignals: true,
+        hideRed: true,
+        green: [
+          ['Company domain verified', 'Matches the employer’s official careers page'],
+          ['Clear scope and deliverables', 'Milestones, timeline and budget are listed'],
+          ['Recent hiring activity confirmed', 'Recruiter replies within 24 hours']
+        ],
+        match: { score: 86, keywords: ['Design systems', 'Figma', 'Accessibility'] },
+        recommend: 'Strong match. Lead with your design-system work in the first line.'
+      }), { badge: pill('🛡️ 88% Safe', 'good') }
+    )
+  };
+
+  var store3 = {
+    kicker: 'ATS MATCH · ONE-CLICK PROPOSAL',
+    headline: '1-Click <span class="accent">Human-Sounding</span><br />Proposals',
+    sub: 'Turn your saved bio, skills and the job description into a tailored pitch that still reads like you wrote it.',
+    bullets: [
+      'Profile match score with missing keywords',
+      'Tone control: professional, friendly or bold',
+      'Copy or regenerate in a single click'
+    ],
+    cta: 'Write smarter proposals',
+    ctaNote: 'Your profile, your voice',
+    panel: panelShell(
+      '<div class="badge-row" style="margin:0 0 2px"><span class="badge badge-site">linkedin.com</span>' +
+        '<span class="badge badge-quiet">Senior Product Designer</span></div>' +
+      resultCard({
+        score: 91, tone: 'good', verdict: 'STRONG MATCH', compact: true, showFlags: false,
+        meta: 'Gemini 2.5 Flash · profile matched',
+        summary: 'Verified posting, and your skills line up with the brief.',
+        match: { score: 94, keywords: ['Design systems', 'Product strategy', 'Figma'] }
+      }) +
+      proposalCard(SHORT_PROPOSAL, 56),
+      { badge: pill('94% ATS match', 'info', true) }
+    )
+  };
+
+  function settingsPanel() {
+    var chips = [
+      ['G', 'Gemini', 'active'], ['N', 'NVIDIA NIM', ''], ['G', 'Groq', ''], ['O', 'OpenRouter', ''], ['{ }', 'Custom', '']
+    ].map(function (c) {
+      return '<div class="provider-chip ' + c[2] + '"><i>' + c[0] + '</i>' + esc(c[1]) + '</div>';
+    }).join('');
+    var inner =
+      '<div class="drawer"><div class="drawer-head"><div><h2>Settings</h2><p>Stored locally in your browser only.</p></div>' +
+        '<button class="icon-btn">' + GEAR + '</button></div>' +
+      '<div class="drawer-body">' +
+        '<div class="field"><label class="field-label">AI provider</label>' +
+          '<div class="input select">Groq · ultra-fast free tier</div>' +
+          '<p class="field-help">Free tier · recommended for speed</p>' +
+          '<div class="provider-grid">' + chips + '</div></div>' +
+        '<div class="field"><label class="field-label">Model ID</label>' +
+          '<div class="input">llama-3.3-70b-versatile</div>' +
+          '<p class="field-help">Pick a suggested model or paste any model ID.</p></div>' +
+        '<div class="field"><label class="field-label">API key <span class="req">required</span></label>' +
+          '<div class="input">gsk_••••••••••••••••••••</div>' +
+          '<div class="row-end"><span class="connection-status is-ok">✓ Connected · 42 ms</span>' +
+          '<button class="mini-btn"><span>Test connection</span></button></div></div>' +
+        '<div class="divider"><span>Automation</span></div>' +
+        '<label class="switch-row"><span><strong>Auto-scan on job view</strong><small>Show a floating trust badge instantly.</small></span>' +
+          '<input type="checkbox" class="switch" checked /></label>' +
+      '</div>' +
+      '<div class="drawer-foot"><span class="drawer-status">✓ Settings saved locally</span>' +
+        '<button class="btn btn-primary btn-sm"><span>Save settings</span></button></div></div>';
+    return '<div class="panel-slot"><div class="panel-frame"><div class="panel">' + orbs() + inner + '</div></div>' +
+      pill('5 providers · 1 extension', 'info') + '</div>';
+  }
+
+  var store4 = {
+    kicker: 'FIVE PROVIDERS · YOUR KEY, YOUR CHOICE',
+    headline: 'Free &amp; Open-Source<br /><span class="accent">• Bring Any AI</span>',
+    sub: 'Start free with Gemini. Switch to NVIDIA NIM, Groq, OpenRouter or any OpenAI-compatible endpoint — including local Ollama.',
+    bullets: [
+      'No backend, no telemetry, no runtime dependencies',
+      'Test the connection before you save anything',
+      'MIT licensed — fork it on GitHub'
+    ],
+    cta: 'Open source on GitHub',
+    ctaNote: 'Bring your own key',
+    panel: settingsPanel()
+  };
+
+  function jobPage(showTrust) {
+    return '<div class="job-page">' +
+      '<div class="site-bar"><span class="site-logo">in</span><strong>LinkedIn</strong><span class="site-url">linkedin.com/jobs/view/3849201</span></div>' +
+      '<div class="job-inner">' +
+        '<div class="job-tag">Featured opportunity · Remote</div>' +
+        '<h2>Senior Product Designer</h2>' +
+        '<div class="job-co">Northstar Labs · 51–200 employees · Remote (US/EU)</div>' +
+        '<div class="job-facts"><span>Full-time</span><span>$130k – $165k</span><span>Design team of 8</span><span>Posted 2d ago</span></div>' +
+        '<h4>About the role</h4>' +
+        '<p>Own the end-to-end experience of our B2B analytics suite. You will work with product, engineering and research to turn complex workflows into clean, shippable interfaces.</p>' +
+        '<h4>What you’ll do</h4>' +
+        '<ul><li>Lead a redesign of the component library and design tokens.</li>' +
+        '<li>Pair with engineers to ship accessible, documented patterns.</li>' +
+        '<li>Run weekly critique and mentor two mid-level designers.</li></ul>' +
+        '<div class="apply-row"><span class="apply-btn">Easy Apply</span><span class="apply-note">27 applicants</span></div>' +
+      '</div>' +
+      (showTrust ? '<div class="trust-float">🛡️ 85% Safe</div>' : '') +
+    '</div>';
+  }
+
+  function demoRender(f) {
+    var x, y, click = null;
+    var hoverP = ease(f / 7);
+    x = lerp(430, 649, hoverP);
+    y = lerp(411, 512, hoverP);
+    if (f >= 7 && f <= 9) { x = 649; y = 512; click = [x, y]; }
+    if (f >= 10 && f <= 42) { x = 649; y = 512; }
+    if (f >= 43 && f <= 47) { var mp = ease((f - 43) / 4); x = lerp(649, 831, mp); y = 512; }
+    if (f >= 48 && f <= 50) { x = 831; y = 512; click = [x, y]; }
+    if (f >= 51) { x = 831; y = 512; }
+
+    var loading = f >= 10 && f < 25;
+    var scoring = f >= 25 && f < 43;
+    var writing = f >= 51 && f < 61;
+    var hasResult = f >= 25;
+    var hasProposal = f >= 61;
+    var scoreP = ease((f - 25) / 16);
+    var score = hasResult ? Math.round(85 * scoreP) : 0;
+    var revealFlags = scoreP > 0.55;
+
+    var body;
+    if (loading) {
+      body = sourceCard({
+        site: 'linkedin.com', confidence: 'High confidence', confidenceClass: 'is-high',
+        title: 'Senior Product Designer', company: 'Northstar Labs · Remote (US/EU)', compact: true
+      }) + skeleton('Reading the posting…', f);
+    } else if (!hasResult) {
+      body = sourceCard({
+        site: 'linkedin.com', confidence: 'High confidence', confidenceClass: 'is-high',
+        title: 'Senior Product Designer', company: 'Northstar Labs · Remote (US/EU)', compact: true
+      }) +
+      '<div class="empty"><div class="empty-art">' + SHIELD + '</div><h3>Ready to analyse</h3>' +
+      '<p>We’ll read the posting you’re viewing and check it for scam signals.</p></div>';
+    } else if (hasProposal) {
+      var chars = Math.floor(SHORT_PROPOSAL.length * ease((f - 61) / 16));
+      var shown = SHORT_PROPOSAL.slice(0, chars);
+      var words = shown.trim() ? shown.trim().split(/\s+/).length : 0;
+      body = '<div class="badge-row" style="margin:0 0 2px"><span class="badge badge-site is-high">✓ 85% Safe</span>' +
+        '<span class="badge badge-quiet">Proposal · Professional</span></div>' +
+        proposalCard(shown, words);
+    } else {
+      var compactResult = f >= 43;
+      body = sourceCard({
+        site: 'linkedin.com', confidence: 'High confidence', confidenceClass: 'is-high',
+        title: 'Senior Product Designer', company: 'Northstar Labs · Remote (US/EU)', compact: true
+      }) +
+      resultCard({
+        score: score, tone: 'good', verdict: score >= 75 ? 'SAFE · VERIFIED' : 'Analysing…',
+        compact: compactResult, showFlags: !compactResult && revealFlags,
+        meta: 'Gemini 2.5 Flash · just now',
+        summary: 'Verified employer, clear scope and a fair compensation range.',
+        signals: revealFlags ? [['Scam signals', 8], ['Ghost job', 11], ['Vague scope', 16], ['Client risk', 9]] : [],
+        red: [['Nothing critical found', 'One detail to confirm in your first reply']],
+        green: [['Company verified', 'Domain matches the official careers page']],
+        recommend: revealFlags && !compactResult ? 'Strong match — apply with a tailored proposal.' : ''
+      });
+      if (writing) body += skeleton('Writing your proposal…', f);
+    }
+
+    var panel = panelShell(body, {
+      demo: true,
+      status: loading ? 'Analysing…' : writing ? 'Writing…' : 'Ready',
+      busy: loading || writing,
+      active: f < 25 ? 'analyze' : f >= 48 ? 'proposal' : ''
+    });
+
+    var steps = [
+      ['Analyze the posting', f < 25],
+      ['Trust score fills to 85%', f >= 25 && f < 43],
+      ['Write a tailored proposal', f >= 43 && f < 61],
+      ['Ready to apply', f >= 61]
+    ];
+    var dots = steps.map(function (s) { return '<span class="dot ' + (s[1] ? 'on' : '') + '"></span>'; }).join('');
+    var label = steps.filter(function (s) { return s[1]; })[0][0];
+
+    return jobPage(score >= 75) + panel +
+      '<div class="demo-head"><span class="mark">' + SHIELD + '</span>JobShield AI <span class="live">Live demo</span></div>' +
+      '<div class="stepper">' + dots + '<b>' + esc(label) + '</b></div>' +
+      '<div class="cursor" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px">' + CURSOR + '</div>' +
+      (click ? '<div class="click-ring" style="left:' + click[0] + 'px;top:' + click[1] + 'px"></div>' : '');
+  }
+
+  var promoSmall =
+    '<div class="slide promo-small">' +
+      '<div class="mark">' + SHIELD + '</div>' +
+      '<div><h1>JobShield <span>AI</span></h1>' +
+      '<p>AI Scam Detector<br />&amp; Proposal Writer</p>' +
+      '<span class="tiny">FREE · OPEN SOURCE</span></div>' +
+    '</div>';
+
+  var marquee =
+    '<div class="slide marquee">' +
+      '<div class="copy">' +
+        '<div class="brandline"><div class="mark">' + SHIELD + '</div><div><b>JobShield AI</b><small>Side panel · v2.0</small></div></div>' +
+        '<div class="kicker"><span class="spark">✦</span>APPLY WITH CONFIDENCE</div>' +
+        '<h1 class="headline">Know before<br /><span class="danger">you apply.</span></h1>' +
+        '<p class="sub">Instant scam scores, ATS profile match and proposals that sound like you — right inside the job page you are already viewing.</p>' +
+        '<div class="stats">' +
+          '<div class="stat"><b>9</b><small>Job platforms</small></div>' +
+          '<div class="stat"><b>5</b><small>AI providers</small></div>' +
+          '<div class="stat"><b>0</b><small>Telemetry</small></div>' +
+        '</div>' +
+      '</div>' +
+      panelShell(
+        sourceCard({ site: 'upwork.com', confidence: 'High confidence', confidenceClass: 'is-low',
+          title: 'Urgent: Blockchain Project Manager', company: 'Global Payments Group', compact: true }) +
+        resultCard({ score: 28, tone: 'bad', verdict: 'HIGH RISK', compact: true, showFlags: false,
+          summary: 'Payment before interview and a cloned company identity.',
+          red: [['Payment before interview', 'Personal wire transfer demanded'],
+                ['Newly registered domain', 'Registered three weeks ago']] }),
+        { badge: pill('⚠️ 28% High Risk', 'bad') }
+      ) +
+    '</div>';
+
+  var views = {
+    store1: function () { return slide(store1); },
+    store2: function () { return slide(store2); },
+    store3: function () { return slide(store3); },
+    store4: function () { return slide(store4); },
+    'promo-small': function () { return promoSmall; },
+    marquee: function () { return marquee; },
+    demo: function () { return demoRender(frame); }
+  };
+
+  document.getElementById('stage').innerHTML = (views[mode] || views.store1)();
+})();
+</script>
+</body>
+</html>

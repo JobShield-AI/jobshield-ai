@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JobShield AI</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+
+  <div class="app">
+    <!-- ───────────────────────── Header ───────────────────────── -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 3.5 40.5 10v12.2c0 10.4-6.7 18.6-16.5 22.3C14.2 40.8 7.5 32.6 7.5 22.2V10L24 3.5Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="m16.6 23.6 5.2 5.2 10-10.6" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>JobShield <span>AI</span></h1>
+          <p>Scam radar &amp; proposal writer</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="live-chip" id="liveChip" title="Extension status">
+          <i class="live-dot" id="liveDot"></i><span id="liveText">Ready</span>
+        </span>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6Z" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.05-.06a1.6 1.6 0 0 0-1.78-.32 1.6 1.6 0 0 0-.97 1.47V21a1.9 1.9 0 1 1-3.8 0v-.11a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06A1.6 1.6 0 0 0 5.3 15a1.6 1.6 0 0 0-1.47-.97H3.7a1.9 1.9 0 1 1 0-3.8h.11A1.6 1.6 0 0 0 5.3 9.2a1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.9 1.9 0 1 1 2.7-2.7l.06.06A1.6 1.6 0 0 0 9.4 5a1.6 1.6 0 0 0 .97-1.47V3.4a1.9 1.9 0 1 1 3.8 0v.11A1.6 1.6 0 0 0 15.2 5a1.6 1.6 0 0 0 1.77-.32l.05-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06A1.6 1.6 0 0 0 19.4 9.2v.05a1.6 1.6 0 0 0 1.47.97h.13a1.9 1.9 0 1 1 0 3.8h-.11a1.6 1.6 0 0 0-1.49.98Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ───────────────────────── Scroll body ───────────────────────── -->
+    <main class="scroll" id="scrollArea">
+
+      <!-- Source / detected job -->
+      <section class="card rise source-card" style="--d:.02s" aria-labelledby="sourceHeading">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 7V5.4A1.9 1.9 0 0 1 10.4 3.5h3.2a1.9 1.9 0 0 1 1.9 1.9V7M3 12h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2 id="sourceHeading">Current page</h2>
+              <p class="card-sub" id="sourceLabel">Waiting for a tab…</p>
+            </div>
+          </div>
+          <button class="mini-btn" id="rescanBtn" type="button" title="Re-scan this tab">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Rescan</span>
+          </button>
+        </div>
+
+        <div class="badge-row">
+          <span class="badge badge-site" id="siteBadge">—</span>
+          <span class="badge" id="confidenceBadge">not scanned</span>
+          <span class="badge badge-quiet" id="sourceTag">—</span>
+        </div>
+
+        <h3 class="job-title" id="jobTitle">No job posting detected yet</h3>
+        <p class="job-company" id="companyLine">Open a job page, then hit Rescan.</p>
+
+        <div class="meta-grid">
+          <div class="meta-item"><span class="meta-key">Budget</span><span class="meta-val" id="budgetLine">—</span></div>
+          <div class="meta-item"><span class="meta-key">Location</span><span class="meta-val" id="locationLine">—</span></div>
+          <div class="meta-item"><span class="meta-key">Type</span><span class="meta-val" id="typeLine">—</span></div>
+          <div class="meta-item"><span class="meta-key">Extracted</span><span class="meta-val" id="charsLine">—</span></div>
+        </div>
+
+        <div class="skill-row" id="skillsRow" hidden></div>
+
+        <div class="source-foot">
+          <button class="text-btn" id="manualToggle" type="button" aria-expanded="false">Paste text manually</button>
+          <button class="text-btn" id="detailsToggle" type="button" aria-expanded="false">Preview extracted text</button>
+        </div>
+
+        <div class="collapse" id="manualPanel" hidden>
+          <label class="field-label" for="manualText">Job description</label>
+          <textarea id="manualText" class="textarea" rows="6" placeholder="Paste a job posting here. Works on any page where automatic extraction is blocked."></textarea>
+          <div class="row-end">
+            <button class="mini-btn" id="manualClearBtn" type="button">Clear</button>
+            <button class="btn btn-primary btn-sm" id="manualApplyBtn" type="button">Use this text</button>
+          </div>
+        </div>
+
+        <div class="collapse" id="detailsPanel" hidden>
+          <pre class="raw-preview" id="rawPreview"></pre>
+        </div>
+      </section>
+
+      <!-- Empty state -->
+      <section class="empty rise" id="emptyState" style="--d:.06s">
+        <div class="empty-art" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 5 52 13v16.5C52 43.4 43.3 52.4 32 57 20.7 52.4 12 43.4 12 29.5V13L32 5Z" stroke="currentColor" stroke-width="2" opacity=".55"/>
+            <path d="M23 31.5 30 38.5 42 25.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          </svg>
+        </div>
+        <h3>Nothing analysed yet</h3>
+        <p>We'll read the job posting you're viewing, then check it for scam signals, ghost-job markers, vague scope and client red flags.</p>
+        <p class="empty-note" id="keyHint">Add your free Gemini API key in Settings to begin.</p>
+      </section>
+
+      <!-- Trust score result -->
+      <section class="card rise result-card" id="resultSection" style="--d:.04s" hidden aria-labelledby="resultHeading">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v6.1c0 4.9-3.2 8.7-8 10.1-4.8-1.4-8-5.2-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v4.6M12 16.2h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2 id="resultHeading">Trust score</h2>
+              <p class="card-sub" id="resultMeta">—</p>
+            </div>
+          </div>
+          <div class="result-head-actions">
+            <span class="verdict-pill" id="verdictPill">—</span>
+            <button class="mini-btn" id="shareBtn" type="button" title="Generate a shareable warning card">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0-4 4m4-4 4 4M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Share</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="score-block">
+          <div class="score-ring" id="scoreRing" style="--score:0">
+            <div class="score-ring-inner">
+              <span class="score-number" id="scoreNumber">0</span>
+              <span class="score-unit">%</span>
+            </div>
+          </div>
+          <div class="score-copy">
+            <span class="eyebrow">Confidence in this posting</span>
+            <p id="summaryText">—</p>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-track"><div class="bar-fill" id="scoreBarFill" style="width:0%"></div></div>
+          <div class="bar-legend"><span>High risk</span><span>Caution</span><span>Solid</span></div>
+        </div>
+
+        <!-- ATS Profile Match -->
+        <div class="match-block" id="matchBlock" hidden>
+          <div class="match-head">
+            <span class="eyebrow">ATS profile match</span>
+            <strong class="match-score" id="matchScore">0%</strong>
+          </div>
+          <div class="match-track"><div class="match-fill" id="matchFill" style="width:0%"></div></div>
+          <div class="match-missing" id="matchMissing" hidden>
+            <span class="match-label">Keywords to add to your application</span>
+            <div class="match-chips" id="matchChips"></div>
+          </div>
+          <p class="match-empty" id="matchEmpty" hidden>Add your bio &amp; skills in Settings to see a match score.</p>
+        </div>
+
+        <div class="signals" id="signalList">
+          <div class="signal" data-signal="scam"><span class="signal-name">Scam signals</span><div class="signal-track"><i></i></div><span class="signal-num">0</span></div>
+          <div class="signal" data-signal="ghostJob"><span class="signal-name">Ghost job</span><div class="signal-track"><i></i></div><span class="signal-num">0</span></div>
+          <div class="signal" data-signal="vagueRequirements"><span class="signal-name">Vague scope</span><div class="signal-track"><i></i></div><span class="signal-num">0</span></div>
+          <div class="signal" data-signal="clientRedFlags"><span class="signal-name">Client risk</span><div class="signal-track"><i></i></div><span class="signal-num">0</span></div>
+        </div>
+
+        <div class="flag-section" id="redSection">
+          <h4 class="flag-title flag-red"><i></i> Red flags <span class="flag-count" id="redCount">0</span></h4>
+          <ul class="flag-list" id="redFlagsList"></ul>
+        </div>
+        <div class="flag-section" id="greenSection">
+          <h4 class="flag-title flag-green"><i></i> What looks good <span class="flag-count" id="greenCount">0</span></h4>
+          <ul class="flag-list" id="greenFlagsList"></ul>
+        </div>
+
+        <div class="recommend" id="recommendationBox" hidden>
+          <span class="recommend-label">Next step</span>
+          <p id="recommendationText"></p>
+        </div>
+      </section>
+
+      <!-- Skeleton: analysis -->
+      <section class="card skeleton-card rise" id="analyzeSkeleton" hidden aria-live="polite">
+        <div class="skeleton-head"><span class="spinner"></span><span id="analyzeStatus">Reading the posting…</span></div>
+        <div class="skel skel-line w70"></div>
+        <div class="skel skel-line w95"></div>
+        <div class="skel skel-line w60"></div>
+        <div class="skel skel-block"></div>
+        <button class="text-btn" id="cancelAnalyzeBtn" type="button">Cancel</button>
+      </section>
+
+      <!-- Proposal -->
+      <section class="card rise proposal-card" id="proposalSection" hidden aria-labelledby="proposalHeading">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.5 7.5 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2 id="proposalHeading">Your proposal</h2>
+              <p class="card-sub" id="wordCount">—</p>
+            </div>
+          </div>
+          <button class="mini-btn" id="copyBtn" type="button" title="Copy to clipboard">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <div class="proposal-body" id="proposalText"></div>
+        <div class="row-end">
+          <button class="mini-btn" id="regenBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Regenerate</span>
+          </button>
+        </div>
+        <p class="profile-hint" id="profileHint" hidden>Tip: add your bio &amp; skills in Settings for a proposal that sounds like you.</p>
+      </section>
+
+      <!-- Skeleton: proposal -->
+      <section class="card skeleton-card rise" id="proposalSkeleton" hidden aria-live="polite">
+        <div class="skeleton-head"><span class="spinner"></span><span id="proposalStatus">Writing your proposal…</span></div>
+        <div class="skel skel-line w95"></div>
+        <div class="skel skel-line w88"></div>
+        <div class="skel skel-line w70"></div>
+        <div class="skel skel-line w92"></div>
+        <button class="text-btn" id="cancelProposalBtn" type="button">Cancel</button>
+      </section>
+
+      <p class="disclaimer">
+        AI judgement is advisory, not a guarantee. JobShield only reads text already visible on your page and sends it to your chosen AI provider under your own key. It never reads cookies, credentials or private messages.
+      </p>
+    </main>
+
+    <!-- ───────────────────────── Sticky actions ───────────────────────── -->
+    <footer class="action-bar">
+      <div class="tone-row" role="group" aria-label="Proposal tone">
+        <span class="tone-label">Tone</span>
+        <div class="segmented" id="toneGroup">
+          <button type="button" data-tone="professional" class="seg is-active" aria-pressed="true">Professional</button>
+          <button type="button" data-tone="friendly" class="seg" aria-pressed="false">Friendly</button>
+          <button type="button" data-tone="bold" class="seg" aria-pressed="false">Bold</button>
+        </div>
+      </div>
+      <div class="tone-row language-row">
+        <label class="tone-label" for="languageSelect">Output language</label>
+        <select id="languageSelect" class="input select language-select" aria-label="Proposal output language"></select>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" id="analyzeBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8 20 6v6.1c0 4.9-3.2 8.7-8 10.1-4.8-1.4-8-5.2-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.9 12.3 2.2 2.2 4.3-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Analyze</span>
+        </button>
+        <button class="btn btn-ghost" id="proposalBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4l10.6-10.6a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span>Write proposal</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ───────────────────────── Settings drawer ───────────────────────── -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawerTitle">Settings</h2>
+        <p>Stored locally in your browser only.</p>
+      </div>
+      <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="field">
+        <label class="field-label" for="providerSelect">AI provider</label>
+        <select id="providerSelect" class="input select"></select>
+        <p class="field-help" id="providerHint">Free tier · recommended</p>
+      </div>
+
+      <div class="field" id="customEndpointField" hidden>
+        <label class="field-label" for="customBaseUrlInput">Custom Base URL <span class="req">OpenAI-compatible</span></label>
+        <input id="customBaseUrlInput" class="input" type="url" spellcheck="false" placeholder="http://localhost:11434/v1" />
+        <p class="field-help">We append <code>/chat/completions</code> automatically. Local Ollama needs no key.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="modelInput">Model ID</label>
+        <input id="modelInput" class="input" list="modelOptions" spellcheck="false" placeholder="gemini-2.5-flash" />
+        <datalist id="modelOptions"></datalist>
+        <p class="field-help">Pick a suggested model or paste any model ID your provider supports.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="apiKeyInput"><span id="apiKeyLabel">Gemini API key</span> <span class="req" id="keyRequiredTag">required</span></label>
+        <div class="input-wrap">
+          <input id="apiKeyInput" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+          <button class="input-action" id="toggleKeyBtn" type="button" aria-label="Show key">Show</button>
+        </div>
+        <p class="field-help">
+          Get a key from <a id="aiStudioLink" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+          <span id="savedKeyHint" class="saved-hint" hidden></span>
+        </p>
+        <p class="field-warn">Stored unencrypted in <code>chrome.storage.local</code>. Use a dedicated key with a usage cap; avoid shared machines.</p>
+      </div>
+
+      <div class="field">
+        <div class="row-end">
+          <span class="connection-status" id="connectionStatus"></span>
+          <button class="mini-btn" id="testConnectionBtn" type="button">Test connection</button>
+        </div>
+      </div>
+
+      <div class="divider"><span>Your profile</span></div>
+      <p class="section-note">Saved once, reused in every proposal. Never invent details — leave blank what you don't want claimed.</p>
+
+      <div class="field">
+        <label class="field-label" for="bioInput">Short bio</label>
+        <textarea id="bioInput" class="textarea" rows="3" placeholder="e.g. Product designer with 6 years turning messy B2B dashboards into clean, shippable flows."></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="skillsInput">Skills &amp; tools</label>
+        <textarea id="skillsInput" class="textarea" rows="3" placeholder="e.g. Figma, React, TypeScript, design systems, technical writing"></textarea>
+      </div>
+
+      <div class="divider"><span>Automation &amp; sites</span></div>
+      <label class="switch-row" for="autoScanToggle">
+        <span><strong>Auto-scan on job view</strong><small>Analyse a posting as soon as you open it and show a floating trust badge.</small></span>
+        <input type="checkbox" id="autoScanToggle" class="switch" />
+      </label>
+
+      <div class="field field-spaced">
+        <label class="field-label" for="customSitesInput">Custom websites</label>
+        <textarea id="customSitesInput" class="textarea" rows="2" placeholder="jobs.example.com, remoteboards.io"></textarea>
+        <p class="field-help">Comma- or line-separated domains. JobShield will inject its read-only probe there after you open the panel once.</p>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <span class="drawer-status" id="drawerStatus"></span>
+      <button class="text-btn danger" id="clearDataBtn" type="button">Clear data</button>
+      <button class="btn btn-primary" id="saveSettingsBtn" type="button">Save settings</button>
+    </div>
+  </aside>
+
+  <!-- ───────────────────────── Share report modal ───────────────────────── -->
+  <div class="modal-backdrop" id="shareBackdrop" hidden></div>
+  <div class="share-modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 id="shareTitle">Share red-flag report</h2>
+        <p>Personal details are never included.</p>
+      </div>
+      <button class="icon-btn" id="shareCloseBtn" type="button" aria-label="Close share preview">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="share-preview"><canvas id="shareCanvas" width="1080" height="1350" aria-label="Shareable job risk report"></canvas></div>
+    <div class="share-actions">
+      <button class="btn btn-ghost btn-sm" id="shareCopyImageBtn" type="button">Copy image</button>
+      <button class="btn btn-ghost btn-sm" id="shareCopyTextBtn" type="button">Copy text</button>
+      <button class="btn btn-primary btn-sm" id="shareDownloadBtn" type="button">Download PNG</button>
+    </div>
+    <p class="share-note" id="shareNote">Emails, phone numbers and links are hidden. Posting is up to you — nothing is uploaded.</p>
+  </div>
+
+  <div class="toasts" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <script type="module" src="sidepanel/app.js"></script>
+</body>
+</html>

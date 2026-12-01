@@ -1,0 +1,11 @@
+{
+  "name": "jobshield-ai",
+  "version": "2.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Manifest V3 extension. Runtime has zero dependencies; this file only enables the Node-based validation scripts.",
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "test": "node tools/functional-test.mjs"
+  }
+}
